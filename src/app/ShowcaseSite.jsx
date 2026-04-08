@@ -94,24 +94,78 @@ function GlowButton({ children, variant = "solid", className = "" }) {
 }
 
 function MeshBackground() {
+  const [mouse, setMouse] = useState({ x: 50, y: 18 });
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    let frameId = null;
+
+    const handleMove = (e) => {
+      const x = (e.clientX / window.innerWidth) * 100;
+      const y = (e.clientY / window.innerHeight) * 100;
+
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = requestAnimationFrame(() => {
+        setMouse({ x, y });
+        setParallax({
+          x: (e.clientX / window.innerWidth - 0.5) * 24,
+          y: (e.clientY / window.innerHeight - 0.5) * 18,
+        });
+      });
+    };
+
+    window.addEventListener("mousemove", handleMove);
+    return () => {
+      window.removeEventListener("mousemove", handleMove);
+      if (frameId) cancelAnimationFrame(frameId);
+    };
+  }, []);
+
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(97,210,255,0.18),transparent_24%),radial-gradient(circle_at_80%_10%,rgba(169,120,255,0.16),transparent_22%),radial-gradient(circle_at_50%_100%,rgba(255,255,255,0.08),transparent_26%)]" />
+      <motion.div
+        className="absolute inset-0 opacity-90"
+        animate={{
+          background: `radial-gradient(circle at ${mouse.x}% ${mouse.y}%, rgba(140,220,255,0.14), transparent 0%, transparent 18%), radial-gradient(circle at top left, rgba(97,210,255,0.18), transparent 24%), radial-gradient(circle at 80% 10%, rgba(169,120,255,0.16), transparent 22%), radial-gradient(circle at 50% 100%, rgba(255,255,255,0.08), transparent 26%)`,
+        }}
+        transition={{ type: "spring", stiffness: 22, damping: 22, mass: 1.1 }}
+      />
+
       <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,0.55)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.55)_1px,transparent_1px)] [background-size:90px_90px] sm:[background-size:110px_110px]" />
+
       <motion.div
         animate={{ x: [0, 24, 0], y: [0, -18, 0] }}
         transition={{ duration: 9, repeat: Infinity }}
+        style={{ x: parallax.x * -0.35, y: parallax.y * -0.35 }}
         className="absolute left-[7%] top-24 h-40 w-40 rounded-full bg-cyan-300/15 blur-3xl sm:h-56 sm:w-56"
       />
+
       <motion.div
         animate={{ x: [0, -28, 0], y: [0, 22, 0] }}
         transition={{ duration: 11, repeat: Infinity }}
+        style={{ x: parallax.x * 0.45, y: parallax.y * 0.4 }}
         className="absolute right-[8%] top-24 h-52 w-52 rounded-full bg-violet-300/15 blur-3xl sm:h-72 sm:w-72"
       />
+
       <motion.div
         animate={{ y: [0, -26, 0] }}
         transition={{ duration: 8, repeat: Infinity }}
+        style={{ x: parallax.x * 0.18, y: parallax.y * 0.3 }}
         className="absolute bottom-16 left-1/3 h-44 w-44 rounded-full bg-white/10 blur-3xl sm:h-64 sm:w-64"
+      />
+
+      <motion.div
+        animate={{ x: [0, 18, 0], y: [0, 14, 0] }}
+        transition={{ duration: 14, repeat: Infinity }}
+        style={{ x: parallax.x * -0.6, y: parallax.y * -0.45 }}
+        className="absolute left-1/2 top-[18%] h-36 w-36 -translate-x-1/2 rounded-full border border-white/8 bg-white/5 blur-2xl sm:h-52 sm:w-52"
+      />
+
+      <motion.div
+        animate={{ rotate: [0, 8, 0] }}
+        transition={{ duration: 16, repeat: Infinity }}
+        style={{ x: parallax.x * 0.12, y: parallax.y * -0.12 }}
+        className="absolute left-[18%] top-[12%] h-64 w-64 rounded-full border border-cyan-200/8 bg-cyan-200/5 blur-3xl sm:h-80 sm:w-80"
       />
     </div>
   );
@@ -121,10 +175,10 @@ function SectionHeader({ label, title, desc }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: 1, y: -20 }}
       viewport={{ once: true, amount: 0.35 }}
       transition={{ duration: 0.6 }}
-      className="mx-auto mb-10 max-w-3xl text-center sm:mb-14"
+      className="mx-auto mb-6 max-w-3xl text-center sm:mb-8"
     >
       <div className="mb-4 inline-flex items-center rounded-full border border-white/12 bg-white/6 px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.24em] text-white/60 backdrop-blur-xl sm:text-[11px]">
         {label}
@@ -172,8 +226,8 @@ function NavBar({ activeSection }) {
               <Sparkles className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="truncate text-sm font-semibold tracking-tight text-white">Frontend Instructor Showcase</div>
-              <div className="truncate text-xs text-white/45">Modern UI · React · Publishing</div>
+              <div className="truncate text-sm font-semibold tracking-tight text-white">김용희 · Frontend Instructor</div>
+              <div className="truncate text-xs text-white/45">18년차 퍼블리셔 · React · UI/UX</div>
             </div>
           </a>
 
@@ -248,6 +302,8 @@ function Hero({ resetKey }) {
   const heroY = useTransform(scrollYProgress, [0, 1], [0, -120]);
   const cardY = useTransform(scrollYProgress, [0, 1], [0, -60]);
   const badgeY = useTransform(scrollYProgress, [0, 1], [0, -30]);
+  const previewScale = useTransform(scrollYProgress, [0, 0.35], [1, 0.965]);
+    const glowShift = useTransform(scrollYProgress, [0, 0.35], [0, 24]);
 
   return (
     <section className="relative min-h-screen overflow-hidden px-4 pb-16 pt-28 sm:pt-32">
@@ -262,19 +318,19 @@ function Hero({ resetKey }) {
             className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/6 px-4 py-2 text-xs text-white/65 backdrop-blur-xl sm:text-sm"
           >
             <BadgeCheck className="h-4 w-4" />
-            실무형 프론트엔드 강사 포지션을 위한 쇼케이스
+            프론트엔드 강사 포지션 지원을 위한 포트폴리오
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.08 }}
-            className="mt-6 text-3xl font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-5xl md:mt-7 md:text-7xl xl:text-[73px]"
+            className="mt-6 text-4xl font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-5xl md:mt-7 md:text-7xl xl:text-[88px]"
           >
-            보이는 결과로 설득하는 
+            결과물로 증명하는
             <br className="hidden sm:block" />
             <span className="bg-[linear-gradient(135deg,#ffffff_0%,#c8f1ff_35%,#cbb7ff_70%,#ffffff_100%)] bg-clip-text text-transparent">
-              React · 퍼블리싱 · 인터랙션 강의
+              프론트엔드 실무 중심 강의
             </span>
           </motion.h1>
 
@@ -284,7 +340,7 @@ function Hero({ resetKey }) {
             transition={{ duration: 0.8, delay: 0.16 }}
             className="mt-6 max-w-2xl text-sm leading-7 text-white/62 sm:text-base md:mt-7 md:text-lg md:leading-8"
           >
-            HTML/CSS/JavaScript 기초부터 React 컴포넌트 설계, 인터랙션 UI, 반응형 퍼블리싱, API 연동까지 한 흐름으로 가르칠 수 있는 역량을 시각적으로 보여주는 샘플입니다. 수강생이 단순히 문법만 배우는 것이 아니라, 실제 서비스처럼 보이는 결과물을 만들게 하는 데 초점을 맞췄습니다.
+            18년 이상의 퍼블리싱 실무 경험을 바탕으로, 단순한 문법 전달이 아닌 실제 서비스에서 사용하는 UI 설계 방식과 구현 흐름을 중심으로 강의를 진행합니다. 수강생이 직접 결과물을 완성하며 실무 감각을 체득할 수 있도록 설계하는 것이 핵심입니다.
           </motion.p>
 
           <motion.div
@@ -293,14 +349,18 @@ function Hero({ resetKey }) {
             transition={{ duration: 0.8, delay: 0.24 }}
             className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap"
           >
-            <GlowButton className="px-6 py-3 sm:px-6">
-              강의 강점 보기
-              <MoveRight className="ml-2 h-4 w-4" />
-            </GlowButton>
-            <GlowButton variant="outline" className="px-6 py-3">
-              <Play className="mr-2 h-4 w-4" />
-              수업 결과물 톤 보기
-            </GlowButton>
+            <a href="#curriculum">
+              <GlowButton className="px-6 py-3 sm:px-6">
+                커리큘럼 보기
+                <MoveRight className="ml-2 h-4 w-4" />
+              </GlowButton>
+            </a>
+            <a href="#results">
+              <GlowButton variant="outline" className="px-6 py-3">
+                <Play className="mr-2 h-4 w-4" />
+                결과물 예시 보기
+              </GlowButton>
+            </a>
           </motion.div>
 
           <motion.div
@@ -330,15 +390,18 @@ function Hero({ resetKey }) {
         </motion.div>
 
         <motion.div
-          style={{ y: cardY }}
+          style={{ y: cardY, scale: previewScale }}
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.85, delay: 0.18 }}
           className="relative"
         >
-          <div className="absolute -inset-5 rounded-[28px] bg-[radial-gradient(circle_at_top_left,rgba(97,210,255,0.18),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(174,120,255,0.18),transparent_28%)] blur-2xl sm:-inset-8 sm:rounded-[36px]" />
+          <motion.div
+            style={{ x: glowShift, y: glowShift }}
+            className="absolute -inset-5 rounded-[28px] bg-[radial-gradient(circle_at_top_left,rgba(97,210,255,0.18),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(174,120,255,0.18),transparent_28%)] blur-2xl sm:-inset-8 sm:rounded-[36px]"
+          />
 
-          <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.04))] shadow-[0_40px_120px_rgba(0,0,0,0.34)] backdrop-blur-2xl sm:rounded-[32px]">
+          <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.04))] shadow-[0_40px_120px_rgba(0,0,0,0.34)] backdrop-blur-2xl sm:rounded-[32px] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-white/20 before:content-['']">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 sm:px-6 sm:py-5">
               <div className="flex items-center gap-2">
                 <div className="h-3 w-3 rounded-full bg-white/70" />
@@ -364,7 +427,7 @@ function Hero({ resetKey }) {
 
                 <div className="mt-6 grid gap-4 md:grid-cols-2">
                   <motion.div
-                    whileHover={{ y: -4 }}
+                    whileHover={{ y: -4, scale: 1.01 }}
                     className="rounded-[22px] border border-cyan-200/10 bg-[linear-gradient(180deg,rgba(125,225,255,0.14),rgba(255,255,255,0.04))] p-4 sm:rounded-[24px]"
                   >
                     <PanelTop className="h-5 w-5 text-cyan-100" />
@@ -374,7 +437,7 @@ function Hero({ resetKey }) {
                     </p>
                   </motion.div>
                   <motion.div
-                    whileHover={{ y: -4 }}
+                    whileHover={{ y: -4, scale: 1.01 }}
                     className="rounded-[22px] border border-white/10 bg-white/6 p-4 sm:rounded-[24px]"
                   >
                     <Sparkles className="h-5 w-5 text-white" />
@@ -385,7 +448,7 @@ function Hero({ resetKey }) {
                   </motion.div>
                 </div>
 
-                <div className="mt-5 rounded-[22px] border border-white/10 bg-white/5 p-4 sm:rounded-[24px]">
+                <motion.div whileHover={{ y: -3 }} className="mt-5 rounded-[22px] border border-white/10 bg-white/5 p-4 sm:rounded-[24px]">
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <div className="text-sm font-medium text-white">수강생이 실제로 만들게 되는 결과물</div>
@@ -407,8 +470,7 @@ function Hero({ resetKey }) {
                         />
                       ))}
                     </div>
-                  </div>
-                </div>
+                  </div>                </motion.div>
               </div>
             </div>
           </div>
@@ -431,10 +493,10 @@ function Hero({ resetKey }) {
 
 function ShowcaseSection() {
   return (
-    <section id="showcase" className="scroll-mt-28 px-4 py-20 sm:scroll-mt-32 sm:py-24">
+    <section id="showcase" className="scroll-mt-28 px-4 pt-12 pb-20 sm:scroll-mt-32 sm:pt-16 sm:pb-24">
       <SectionHeader
         label="Showcase"
-        title="최신 서비스 톤에 맞는 UI/UX 방향을 반영했습니다"
+        title="실제 서비스 수준의 UI/UX 방향을 반영했습니다"
         desc="단순한 CRUD 결과물이 아니라, 채용 담당자와 수강생 모두가 직관적으로 수준을 느낄 수 있는 모던 SaaS 스타일을 기준으로 구성했습니다. 타이포그래피, 시각 리듬, 카드 밀도, 반응형 여백까지 실무형 기준으로 설계했습니다."
       />
 
@@ -474,10 +536,10 @@ function ShowcaseSection() {
 
 function CurriculumSection() {
   return (
-    <section id="curriculum" className="scroll-mt-28 px-4 py-20 sm:scroll-mt-32 sm:py-24">
+    <section id="curriculum" className="scroll-mt-28 px-4 pt-12 pb-20 sm:scroll-mt-32 sm:pt-16 sm:pb-24">
       <SectionHeader
         label="Curriculum"
-        title="기초부터 결과물까지 자연스럽게 이어지는 수업 구조"
+        title="초보부터 실무 결과물까지 이어지는 수업 구조"
         desc="초보자는 구조를 이해하고, 경험자는 완성도를 끌어올릴 수 있도록 하나의 제품을 완성해가는 흐름으로 구성했습니다."
       />
 
@@ -554,16 +616,16 @@ function ResultsSection() {
               Outcome design
             </div>
             <h2 className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
-              강의는 설명으로 끝나는 것이 아니라
+              좋은 강의는 설명에서 끝나지 않고
               <br />
-              결과물로 증명되어야 합니다
+              결과물로 완성되어야 합니다
             </h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/60 md:text-base">
               교육기관 입장에서는 강사가 무엇을 설명할 수 있는지보다, 어떤 수준의 결과물을 학생에게 끌어낼 수 있는지가 더 중요합니다. 이 섹션은 수강생이 최종적으로 가져가게 될 역량과 결과물의 수준을 한눈에 보여주기 위한 구성입니다.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <GlowButton className="px-6 py-3">강사 포지션 어필</GlowButton>
-              <GlowButton variant="outline" className="px-6 py-3">실무형 결과물 인상</GlowButton>
+              <GlowButton className="px-6 py-3">강의 경쟁력 강조</GlowButton>
+              <GlowButton variant="outline" className="px-6 py-3">실무 결과물 강조</GlowButton>
             </div>
           </motion.div>
 
@@ -598,11 +660,11 @@ function Footer() {
     <footer className="px-4 pb-10 pt-4">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 rounded-[24px] border border-white/10 bg-white/6 px-5 py-5 text-sm text-white/48 backdrop-blur-xl sm:rounded-[28px] sm:px-6 sm:py-6 md:flex-row md:items-center md:text-left">
         <div>
-          <div className="font-medium tracking-tight text-white/76">Frontend Instructor Portfolio Showcase</div>
+          <div className="font-medium tracking-tight text-white/76">김용희 · Frontend Instructor Portfolio</div>
           <div className="mt-1">React · Publishing · Interaction · Modern visual direction</div>
         </div>
         <div className="max-w-xl text-white/42">
-          실무형 프론트엔드 강사로서의 포지셔닝과 결과물 중심 수업 방향을 동시에 보여주기 위한 쇼케이스입니다.
+          프론트엔드 강사로서의 실무 역량과 결과물 중심 교육 방향을 보여주기 위한 포트폴리오입니다.
         </div>
       </div>
     </footer>
@@ -622,17 +684,17 @@ function InstructorSection() {
         >
           <div>
             <h2 className="text-3xl font-semibold text-white md:text-4xl">
-              실무 관점으로 설명하고 결과물로 연결하는 강사
+              18년 실무 경험을 기반으로 가르치는 프론트엔드 강사
             </h2>
             <p className="mt-4 text-sm leading-7 text-white/60 md:text-base">
-              문법 자체보다 실제 서비스에서 화면이 어떻게 설계되고, 어떤 기준으로 마크업과 컴포넌트가 나뉘며, 왜 그런 인터랙션이 필요한지까지 연결해서 설명합니다. 수강생이 눈에 보이는 결과물을 만들며 성취감을 느끼도록 수업을 설계하는 것이 핵심입니다.
+              실제 프로젝트 경험을 기반으로, UI 설계 방식과 컴포넌트 구조를 실무 기준으로 설명합니다. 수강생이 단순히 코드를 따라치는 것이 아니라, 결과물을 완성하며 이해할 수 있도록 강의를 구성합니다.
             </p>
           </div>
 
           <div className="grid gap-4">
             {[
-              "18년 이상 퍼블리싱 실무 경험",
-              "React · Next.js 기반 UI 구현",
+              "18년 이상 웹 퍼블리싱 실무 경험",
+              "React · Next.js 기반 실무 UI 구현",
               "스크롤/호버 중심 인터랙션 설계",
               "반응형 웹 구조 및 컴포넌트 분리",
             ].map((item, index) => (
