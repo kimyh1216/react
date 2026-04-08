@@ -269,9 +269,9 @@ function Hero({ resetKey }) {
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.08 }}
-            className="mt-6 text-4xl font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-5xl md:mt-7 md:text-7xl xl:text-[88px]"
+            className="mt-6 text-3xl font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-5xl md:mt-7 md:text-7xl xl:text-[73px]"
           >
-            보이는 결과로 설득하는
+            보이는 결과로 설득하는 
             <br className="hidden sm:block" />
             <span className="bg-[linear-gradient(135deg,#ffffff_0%,#c8f1ff_35%,#cbb7ff_70%,#ffffff_100%)] bg-clip-text text-transparent">
               React · 퍼블리싱 · 인터랙션 강의
