@@ -167,7 +167,7 @@ function NavBar({ activeSection }) {
         className="mx-auto max-w-7xl rounded-[24px] border backdrop-blur-2xl"
       >
         <div className="flex items-center justify-between px-4 py-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
+          <a href="#top" className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white text-slate-950 shadow-xl sm:h-11 sm:w-11">
               <Sparkles className="h-5 w-5" />
             </div>
@@ -175,7 +175,7 @@ function NavBar({ activeSection }) {
               <div className="truncate text-sm font-semibold tracking-tight text-white">Frontend Instructor Showcase</div>
               <div className="truncate text-xs text-white/45">Modern UI · React · Publishing</div>
             </div>
-          </div>
+          </a>
 
           <div className="hidden items-center gap-2 md:flex">
             {navItems.map((item) => {
@@ -243,7 +243,7 @@ function NavBar({ activeSection }) {
   );
 }
 
-function Hero() {
+function Hero({ resetKey }) {
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 1], [0, -120]);
   const cardY = useTransform(scrollYProgress, [0, 1], [0, -60]);
@@ -253,17 +253,28 @@ function Hero() {
     <section className="relative min-h-screen overflow-hidden px-4 pb-16 pt-28 sm:pt-32">
       <MeshBackground />
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
-        <motion.div style={{ y: heroY }}>
+        <motion.div key={resetKey} style={{ y: heroY }}>
+          <motion.div
+            style={{ y: badgeY }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/6 px-4 py-2 text-xs text-white/65 backdrop-blur-xl sm:text-sm"
+          >
+            <BadgeCheck className="h-4 w-4" />
+            실무형 프론트엔드 강사 포지션을 위한 쇼케이스
+          </motion.div>
+
           <motion.h1
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.08 }}
             className="mt-6 text-4xl font-semibold leading-[0.98] tracking-[-0.06em] text-white sm:text-5xl md:mt-7 md:text-7xl xl:text-[88px]"
           >
-            세련된 결과물로 보여주는
+            보이는 결과로 설득하는
             <br className="hidden sm:block" />
             <span className="bg-[linear-gradient(135deg,#ffffff_0%,#c8f1ff_35%,#cbb7ff_70%,#ffffff_100%)] bg-clip-text text-transparent">
-              React UI/UX 강의 역량
+              React · 퍼블리싱 · 인터랙션 강의
             </span>
           </motion.h1>
 
@@ -273,7 +284,7 @@ function Hero() {
             transition={{ duration: 0.8, delay: 0.16 }}
             className="mt-6 max-w-2xl text-sm leading-7 text-white/62 sm:text-base md:mt-7 md:text-lg md:leading-8"
           >
-            단순 기능 구현을 넘어, 최신 SaaS 랜딩 스타일과 인터랙션 감각을 반영해 강사의 실무형 역량을 바로 보여줄 수 있도록 구성한 샘플입니다. 스크롤, 레이어, 타이포그래피, 반응형 밀도까지 모두 포트폴리오 인상에 맞춰 설계했습니다.
+            HTML/CSS/JavaScript 기초부터 React 컴포넌트 설계, 인터랙션 UI, 반응형 퍼블리싱, API 연동까지 한 흐름으로 가르칠 수 있는 역량을 시각적으로 보여주는 샘플입니다. 수강생이 단순히 문법만 배우는 것이 아니라, 실제 서비스처럼 보이는 결과물을 만들게 하는 데 초점을 맞췄습니다.
           </motion.p>
 
           <motion.div
@@ -283,12 +294,12 @@ function Hero() {
             className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap"
           >
             <GlowButton className="px-6 py-3 sm:px-6">
-              강의 특징 보기
+              강의 강점 보기
               <MoveRight className="ml-2 h-4 w-4" />
             </GlowButton>
             <GlowButton variant="outline" className="px-6 py-3">
               <Play className="mr-2 h-4 w-4" />
-              인터랙션 데모 감성
+              수업 결과물 톤 보기
             </GlowButton>
           </motion.div>
 
@@ -299,10 +310,10 @@ function Hero() {
             className="mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:mt-12 sm:gap-4 md:grid-cols-4"
           >
             {[
-              ["18+", "Years in publishing"],
-              ["Modern", "Visual direction"],
-              ["React", "UI implementation"],
-              ["Motion", "Scroll & hover"],
+              ["18+", "퍼블리싱 경력"],
+              ["React", "실무 UI 구현"],
+              ["Next.js", "현업 구조 이해"],
+              ["Motion", "스크롤 인터랙션"],
             ].map(([num, label], index) => (
               <motion.div
                 key={label}
@@ -343,7 +354,7 @@ function Hero() {
                   <div>
                     <div className="text-[11px] uppercase tracking-[0.2em] text-white/35 sm:text-xs">Instructor value</div>
                     <div className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl md:text-3xl">
-                      실무형 UI를 수업의 무기로
+                      실무형 UI를 수업 경쟁력으로
                     </div>
                   </div>
                   <div className="w-fit rounded-2xl border border-white/10 bg-white/6 px-3 py-2 text-xs text-white/60">
@@ -359,7 +370,7 @@ function Hero() {
                     <PanelTop className="h-5 w-5 text-cyan-100" />
                     <div className="mt-5 text-lg font-medium text-white">High-end landing feel</div>
                     <p className="mt-2 text-sm leading-6 text-white/58">
-                      최근 트렌드에 맞는 글래스모피즘, 그라디언트, 넓은 여백, 타이포 중심 구성
+                      최근 트렌드에 맞는 랜딩 스타일, 시각 계층, 여백 설계, 타이포그래피 흐름까지 함께 설명할 수 있습니다.
                     </p>
                   </motion.div>
                   <motion.div
@@ -369,7 +380,7 @@ function Hero() {
                     <Sparkles className="h-5 w-5 text-white" />
                     <div className="mt-5 text-lg font-medium text-white">Interaction-forward section</div>
                     <p className="mt-2 text-sm leading-6 text-white/58">
-                      카드 등장, 스크롤 리듬, 전환 속도까지 반영한 설득력 있는 데모용 섹션
+                      카드 등장, 스크롤 리듬, 전환 속도처럼 수강생이 흥미를 느끼는 포인트를 결과물에 녹여낼 수 있습니다.
                     </p>
                   </motion.div>
                 </div>
@@ -377,8 +388,8 @@ function Hero() {
                 <div className="mt-5 rounded-[22px] border border-white/10 bg-white/5 p-4 sm:rounded-[24px]">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <div className="text-sm font-medium text-white">학생이 직접 만들게 되는 결과물</div>
-                      <div className="mt-1 text-xs text-white/52 sm:text-sm">Landing page · Product section · Component UI</div>
+                      <div className="text-sm font-medium text-white">수강생이 실제로 만들게 되는 결과물</div>
+                      <div className="mt-1 text-xs text-white/52 sm:text-sm">랜딩 페이지 · 인터랙션 섹션 · 컴포넌트 UI</div>
                     </div>
                     <ArrowRight className="h-4 w-4 shrink-0 text-white/55" />
                   </div>
@@ -423,8 +434,8 @@ function ShowcaseSection() {
     <section id="showcase" className="scroll-mt-28 px-4 py-20 sm:scroll-mt-32 sm:py-24">
       <SectionHeader
         label="Showcase"
-        title="요즘 스타일에 맞는 세련된 UI 방향을 반영했습니다"
-        desc="무거운 기업형 화면보다, 최근 많이 보이는 모던 SaaS 랜딩 스타일을 기준으로 타이포그래피, 유리 질감, 소프트 보더, 은은한 그라디언트, 섹션 간 리듬을 구성했습니다."
+        title="최신 서비스 톤에 맞는 UI/UX 방향을 반영했습니다"
+        desc="단순한 CRUD 결과물이 아니라, 채용 담당자와 수강생 모두가 직관적으로 수준을 느낄 수 있는 모던 SaaS 스타일을 기준으로 구성했습니다. 타이포그래피, 시각 리듬, 카드 밀도, 반응형 여백까지 실무형 기준으로 설계했습니다."
       />
 
       <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -466,8 +477,8 @@ function CurriculumSection() {
     <section id="curriculum" className="scroll-mt-28 px-4 py-20 sm:scroll-mt-32 sm:py-24">
       <SectionHeader
         label="Curriculum"
-        title="흐름이 자연스럽게 이어지는 구조"
-        desc="단계가 튀지 않도록, 하나의 제품을 만들어가는 스토리처럼 구성했습니다."
+        title="기초부터 결과물까지 자연스럽게 이어지는 수업 구조"
+        desc="초보자는 구조를 이해하고, 경험자는 완성도를 끌어올릴 수 있도록 하나의 제품을 완성해가는 흐름으로 구성했습니다."
       />
 
       <div className="mx-auto flex max-w-6xl flex-col gap-8 sm:gap-10">
@@ -543,13 +554,17 @@ function ResultsSection() {
               Outcome design
             </div>
             <h2 className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
-              강의의 결과물도
+              강의는 설명으로 끝나는 것이 아니라
               <br />
-              보기 좋게 남아야 합니다
+              결과물로 증명되어야 합니다
             </h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-white/60 md:text-base">
-              채용 담당자 입장에서는 강사가 무엇을 가르치는지도 중요하지만, 어떤 수준의 결과물을 학생에게 끌어낼 수 있는지 더 중요하게 봅니다. 그래서 이 사이트는 강의 소개이면서 동시에 결과물의 기준점을 보여주는 역할을 하도록 설계했습니다.
+              교육기관 입장에서는 강사가 무엇을 설명할 수 있는지보다, 어떤 수준의 결과물을 학생에게 끌어낼 수 있는지가 더 중요합니다. 이 섹션은 수강생이 최종적으로 가져가게 될 역량과 결과물의 수준을 한눈에 보여주기 위한 구성입니다.
             </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <GlowButton className="px-6 py-3">강사 포지션 어필</GlowButton>
+              <GlowButton variant="outline" className="px-6 py-3">실무형 결과물 인상</GlowButton>
+            </div>
           </motion.div>
 
           <div className="grid gap-4">
@@ -583,11 +598,11 @@ function Footer() {
     <footer className="px-4 pb-10 pt-4">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 rounded-[24px] border border-white/10 bg-white/6 px-5 py-5 text-sm text-white/48 backdrop-blur-xl sm:rounded-[28px] sm:px-6 sm:py-6 md:flex-row md:items-center md:text-left">
         <div>
-          <div className="font-medium tracking-tight text-white/76">Modern Frontend Instructor Showcase</div>
+          <div className="font-medium tracking-tight text-white/76">Frontend Instructor Portfolio Showcase</div>
           <div className="mt-1">React · Publishing · Interaction · Modern visual direction</div>
         </div>
         <div className="max-w-xl text-white/42">
-          최신 스타일의 분위기와 실무형 교육 포지셔닝을 동시에 보여주도록 리디자인했습니다.
+          실무형 프론트엔드 강사로서의 포지셔닝과 결과물 중심 수업 방향을 동시에 보여주기 위한 쇼케이스입니다.
         </div>
       </div>
     </footer>
@@ -607,19 +622,19 @@ function InstructorSection() {
         >
           <div>
             <h2 className="text-3xl font-semibold text-white md:text-4xl">
-              실무 중심으로 가르치는 강사
+              실무 관점으로 설명하고 결과물로 연결하는 강사
             </h2>
             <p className="mt-4 text-sm leading-7 text-white/60 md:text-base">
-              단순히 문법을 설명하는 것이 아니라, 실제 서비스에서 어떻게 UI가 구성되고 동작하는지를 중심으로 강의를 진행합니다. 수강생이 결과물을 통해 성취감을 느끼는 것이 가장 중요한 목표입니다.
+              문법 자체보다 실제 서비스에서 화면이 어떻게 설계되고, 어떤 기준으로 마크업과 컴포넌트가 나뉘며, 왜 그런 인터랙션이 필요한지까지 연결해서 설명합니다. 수강생이 눈에 보이는 결과물을 만들며 성취감을 느끼도록 수업을 설계하는 것이 핵심입니다.
             </p>
           </div>
 
           <div className="grid gap-4">
             {[
-              "18년 퍼블리싱 경험",
-              "React 기반 UI 구현",
-              "실무 인터랙션 설계",
-              "반응형 구조 설계",
+              "18년 이상 퍼블리싱 실무 경험",
+              "React · Next.js 기반 UI 구현",
+              "스크롤/호버 중심 인터랙션 설계",
+              "반응형 웹 구조 및 컴포넌트 분리",
             ].map((item, index) => (
               <motion.div
                 key={item}
@@ -640,10 +655,11 @@ function InstructorSection() {
 }
 
 export default function ShowcaseSite() {
-    const [activeSection, setActiveSection] = useState("showcase");
+  const [activeSection, setActiveSection] = useState("showcase");
   const isAutoScrollingRef = useRef(false);
   const autoScrollTimerRef = useRef(null);
-  
+  const [heroResetKey, setHeroResetKey] = useState(0);
+
   useEffect(() => {
     const sections = ["showcase", "curriculum", "results"];
 
@@ -673,10 +689,19 @@ export default function ShowcaseSite() {
 
   useEffect(() => {
     const handleClick = (e) => {
-      const target = e.target.closest('a[href^="#"]');
-      if (!target) return;
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
 
-      const id = target.getAttribute("href");
+      const id = link.getAttribute("href");
+
+      if (id === "#top") {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setActiveSection("showcase");
+        setHeroResetKey((k) => k + 1);
+        return;
+      }
+
       if (!id || id === "#") return;
 
       const el = document.querySelector(id);
@@ -709,15 +734,23 @@ export default function ShowcaseSite() {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#070b16] text-white">
-      <NavBar activeSection={activeSection} />
-      <Hero />
-      <ShowcaseSection />
-      <InstructorSection />
-      <CurriculumSection />
-      <ResultsSection />
-      <Footer />
-    </div>
+    <>
+      <div id="top" className="min-h-screen overflow-x-hidden bg-[#070b16] text-white">
+        <NavBar activeSection={activeSection} />
+        <Hero resetKey={heroResetKey} />
+        <ShowcaseSection />
+        <InstructorSection />
+        <CurriculumSection />
+        <ResultsSection />
+        <Footer />
+      </div>
+
+      <button
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        className="fixed bottom-6 right-6 z-50 rounded-full border border-white/10 bg-white/10 px-4 py-3 text-sm text-white backdrop-blur hover:bg-white/20"
+      >
+        ↑ Top
+      </button>
+    </>
   );
 }
-
