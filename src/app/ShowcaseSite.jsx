@@ -256,9 +256,7 @@ function NavBar({ activeSection }) {
             })}
           </div>
 
-          <div className="hidden md:block">
-            <GlowButton className="px-5 py-2.5">제안서 느낌 보기</GlowButton>
-          </div>
+        <div className="hidden md:block" style={{width:'150px'}}></div>
 
           <button
             type="button"
